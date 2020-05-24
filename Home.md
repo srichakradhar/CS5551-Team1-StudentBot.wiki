@@ -21,6 +21,7 @@ _ **Rasa NLU — ** _a _library_ for natural language understanding (NLU) which 
 _ **Rasa Core — ** _a chatbot _framework_ with machine learning-based dialogue management which takes the structured input from the NLU and predicts the  **next best action**  using a probabilistic model like LSTM neural network.
 
 NLU and Core are independent, and one can use NLU without Core, and vice versa. Though Rasa recommends using both.
+![stack](https://user-images.githubusercontent.com/1732922/82764065-353f6580-9dda-11ea-82f6-dab9f2b5ef82.png)
 
 # Rasa architecture:
 
@@ -55,31 +56,19 @@ The following steps have been followed to create a chatbot agent in Rasa:
 # data/nlu.md
 
 **## intent:greet**
-
 - hey
-
 - hello
-
 - hi
-
 - hello there
-
 - good morning
-
 - good evening
 
 **## intent:goodbye**
-
 - good afternoon
-
 - cu
-
 - good by
-
 - cee you later
-
 - good night
-
 - bye
 
 **What is NLU.md?**
@@ -98,16 +87,12 @@ Intents are the categories which the bot can identify / classify
 
 e.g: What are the hotels available near me?  search\_hotels
 
-- **Entities** :
-
+- **Entities** 👍 
 Key information in an utterance used as arguments to extract answers.
-
 e.g: What are the **hotels** available near **me**?
 
 - **Slots** :
-
 Slots are predefined buckets to control information capturing by the bot.
-
 e.g: What are the **Indian** [_cuisine_] hotels available near me?
 
 # data/stories.md
@@ -142,6 +127,8 @@ What is Stories.md?
 
 - Stories file is used to specify different (if not all possible) flows the user may go through during the conversation with the chatbot.
 - It specifies the actions to be taken (or) the templates to send as utterances to the user at each turn.
+
+![conversation_tree](https://user-images.githubusercontent.com/1732922/82764093-720b5c80-9dda-11ea-93d0-3df2ffc72e53.png)
 
 # config.yml
 
@@ -218,7 +205,7 @@ Putting it together…
 **Services:**
 
 We use Angular framework in the frontend to send the messages entered by user to the bot and also to fetch the bot&#39;s response and display to user. To serve this purpose we make use of Angular HttpClient service.
-
+```
 import { Injectable } from &#39;@angular/core&#39;;
 
 import { HttpClient } from &#39;@angular/common/http&#39;;
@@ -248,7 +235,7 @@ export class BotDataService {
   }
 
 }
-
+```
 **Router:**
 
 Based on the user query, the bot can respond in several ways, for example a normal text response, an image or any hyperlink(url). Except for url format we display the messages directly in the chat window to the user.
@@ -261,7 +248,7 @@ The following are the essential parts of angular router.
 
 **Router-Outlet:** It is a directive provided by routing library. Router inserts the component that gets matched based on the current page url which is provided by the bot.
 
-\&lt;router-outlet\&gt;\&lt;/router-outlet\&gt;
+`\&lt;router-outlet\&gt;\&lt;/router-outlet\&gt;`
 
 **Routes and Paths:** We configure different routes in Application Routing Module (app.routing.module).
 ```
@@ -353,6 +340,8 @@ Task tracking on ZenHub:
 
 The SPA page is the one where the user can interact with the Bot in the front end.
 
+![bot](https://user-images.githubusercontent.com/1732922/82764021-e1348100-9dd9-11ea-8be9-11267dfb9a2d.png)
+
 ![](RackMultipart20200523-4-1wmvi7i_html_1d2d96e041dcb132.png)
 
 And also, the page includes the basic overview of the functionalities that the bot can perform.
@@ -364,161 +353,58 @@ The user can interact with bot by asking several queries related to the services
 If the response of the bot includes any url as mentioned above, we will display the page in an Iframe in the background and the user can find the additional details if needed.
 
 In order to display the Iframe in the background we created a separate component &quot; **Response Iframe Component**&quot; and it will have a Input property URL which is passed from the chatbot component.
-```
-import { Component, OnInit, Input } from &#39;@angular/core&#39;;
 
-@Component({
-
-  selector: &#39;app-response-page-iframe&#39;,
-
-  templateUrl: &#39;./response-page-iframe.component.html&#39;,
-
-  styleUrls: [&#39;./response-page-iframe.component.css&#39;]
-
-})
-
-export class ResponsePageIframeComponent implements OnInit {
-
-  @Input() siteUrl: string;
-
-\&lt;div class=&quot;response&quot;\&gt;
-
-  \&lt;iframe [src]=&quot;siteUrl | safe : &#39;resourceUrl&#39;&quot;\&gt;\&lt;/iframe\&gt;
-
-\&lt;/div\&gt;
-```
-By default, angular recognizes the siteUrl value as unsafe and automatically sanitizes it. But in our case we need to disable Angular&#39;s built-in sanitization. To do that we create a  **pipe**  and inject  **Dom Sanitizer**  service to the constructor of the pipe and call one of the following methods depending upon the context to mark the value safe.
-```
-import { Pipe, PipeTransform } from &#39;@angular/core&#39;;
-
-import { DomSanitizer, SafeHtml, SafeStyle, SafeScript, SafeUrl, SafeResourceUrl } from &#39;@angular/platform-browser&#39;;
-
-@Pipe({
-
-  name: &#39;safe&#39;
-
-})
-
-export class SafePipe implements PipeTransform {
-
-  constructor(protected sanitizer: DomSanitizer){}
-
-  public transform(value: any, type: string): SafeHtml | SafeStyle | SafeScript | SafeUrl | SafeResourceUrl {
-
-    console.log(type);
-
-    switch (type) {
-
-      case &#39;html&#39;:
-
-        return this.sanitizer.bypassSecurityTrustHtml(value);
-
-      case &#39;style&#39;:
-
-        return this.sanitizer.bypassSecurityTrustStyle(value);
-
-      case &#39;script&#39;:
-
-        return this.sanitizer.bypassSecurityTrustScript(value);
-
-      case &#39;url&#39;:
-
-        console.log(&#39;Matched&#39;);
-
-        return this.sanitizer.bypassSecurityTrustUrl(value);
-
-      case &#39;resourceUrl&#39;:
-
-        return this.sanitizer.bypassSecurityTrustResourceUrl(value);
-
-      default:
-
-        throw new Error(Invalid safe type specified: ${type});
-
-    }
-
-  }
-
-}
-```
-![](RackMultipart20200523-4-1wmvi7i_html_a3b479eb0e469c41.png)
-
-And the Bot can also provide directions to the user if it is requested, for this we will display the Google Map in the background with the directions pointed.
-
-For this functionality, we made use of the &quot; **Angular Google Maps&quot;** core module and the Directions modules which need the following things to be done in order to integrate.
-
-1. Installing the Agm core module and directions module
-
-`npm install --save @agm/core agm-direction`
-
-1. Once the package has been downloaded, we will configure the module. In the app.module.ts file we will import the AgmCoreModule module.
-```
-import { AgmCoreModule } from &#39;@agm/core&#39;;
-
-import { AgmDirectionModule } from &#39;agm-direction&#39;;
-
-  imports: [
-
-    BrowserModule,
-
-    FormsModule,
-
-    AppRoutingModule,
-
-    BrowserAnimationsModule,
-
-    HttpClientModule,
-
-    AgmCoreModule.forRoot({ // @agm/core
-
-      apiKey: &#39;\&lt;api\_key\&gt;&#39;
-
-    }),
-
-    AgmDirectionModule,
-
-  ],
-```
 1. We created a developer account in the Google maps and provided the API key for the AgmCoreModule.
 
 1. And we created a separate component for the Maps and added the agm core and direction module directives with the origin and destination values as Input properties and will get these values from the Bot component.
-```
-\&lt;div class=&quot;map-container&quot;\&gt;
 
-  \&lt;agm-map [latitude]=&quot;lat&quot; [longitude]=&quot;lng&quot;\&gt;
+![map](https://user-images.githubusercontent.com/1732922/82764008-c6faa300-9dd9-11ea-8edd-c93e2269f17d.png)
 
-    \&lt;agm-direction [origin]=&quot;origin&quot; [destination]=&quot;destination&quot;\&gt;
-
-    \&lt;/agm-direction\&gt;
-
-  \&lt;/agm-map\&gt;
-
-\&lt;/div\&gt;
-
-import { Component, OnInit, Input } from &#39;@angular/core&#39;;
-
-@Component({
-
-  selector: &#39;app-map&#39;,
-
-  templateUrl: &#39;./map.component.html&#39;,
-
-  styleUrls: [&#39;./map.component.css&#39;]
-
-})
-
-export class MapComponent implements OnInit {
-
-  @Input() origin: any;
-
-  @Input() destination: any;
-
-  constructor() { }
-
-  ngOnInit() {
-
-    this.getDirection();
-
- }
-```
 ![](RackMultipart20200523-4-1wmvi7i_html_762e53e7c1c10351.png)
+
+**Project Phase – 3 Increment**
+
+## Deploy:
+`curl -s get-rasa-x.rasa.com | sudo bash`
+reference: [Rasa X](https://rasa.com/docs/rasa/user-guide/how-to-deploy/)
+
+To create your image:
+
+Move your actions code to a folder actions in your project directory. Make sure to also add an empty actions/__init__.py file:
+
+mkdir actions
+mv actions.py actions/actions.py
+touch actions/__init__.py  # the init file indicates actions.py is a python module
+The rasa/rasa-sdk image will automatically look for the actions in actions/actions.py.
+
+If your actions have any extra dependencies, create a list of them in a file, actions/requirements-actions.txt.
+
+Create a file named Dockerfile in your project directory, in which you’ll extend the official SDK image, copy over your code, and add any custom dependencies (if necessary). For example:
+```
+# Extend the official Rasa SDK image
+FROM rasa/rasa-sdk:1.10.0
+
+# Use subdirectory as working directory
+WORKDIR /app
+
+# Copy any additional custom requirements, if necessary (uncomment next line)
+# COPY actions/requirements-actions.txt ./
+
+# Change back to root user to install dependencies
+USER root
+
+# Install extra requirements for actions code, if necessary (uncomment next line)
+# RUN pip install -r requirements-actions.txt
+
+# Copy actions folder to working directory
+COPY ./actions /app/actions
+
+# By best practices, don't run the code with root user
+USER 1001
+```
+You can then build the image via the following command:
+
+`docker build . -t <account_username>/<repository_name>:<custom_image_tag>`
+The `<custom_image_tag>` should reference how this image will be different from others. For example, you could version or date your tags, as well as create different tags that have different code for production and development servers. You should create a new tag any time you update your code and want to re-deploy it.
+
+![rasa_deploy](https://user-images.githubusercontent.com/1732922/82763970-68cdc000-9dd9-11ea-8765-36db4462c772.png)
